@@ -394,6 +394,8 @@ async function loadUserData() {
         checkNotifications();
         updateNotificationsUI();
         if (typeof initPush === 'function') initPush();
+        // Native bildirim eyleminin arka planda yazabilmesi için oturumu köprüle.
+        if (typeof syncQuickAddSession === 'function') syncQuickAddSession();
     } catch (error) {
         console.error('Veri yükleme hatası:', error);
         if (error.code === 'permission-denied') showToast('Firestore kuralları hatalı. Lütfen kuralları kontrol edin.', 'error');

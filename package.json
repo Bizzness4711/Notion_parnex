@@ -7,7 +7,8 @@
     "test": "node --test",
     "cap:sync": "npx cap sync android",
     "cap:open": "npx cap open android",
-    "cap:copy": "npx cap copy android"
+    "cap:copy": "npx cap copy android",
+    "android:native": "node tools/android/sync-native.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0"

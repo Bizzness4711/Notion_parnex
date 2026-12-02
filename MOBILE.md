@@ -39,9 +39,40 @@ classpath'ini ve koşullu plugin uygulamasını zaten içerir; dosya varsa etkin
 
 ```bash
 npm install
-npx cap add android        # android/ klasörünü oluşturur (tek sefer)
-npx cap sync android       # config + eklentileri native projeye yazar
+npx cap add android                    # android/ klasörünü oluşturur (tek sefer)
+node tools/android/sync-native.mjs     # android-src/ native kodunu android/ içine taşır
+npx cap sync android                   # config + eklentileri native projeye yazar
 ```
+
+`android/` git'te yoktur (her derlemede sıfırdan açılır). Native kod
+**`android-src/`** içinde durur; `sync-native.mjs` bunları mevcut pakete kopyalar
+ve `AndroidManifest.xml`'e `POST_NOTIFICATIONS` izni ile `QuickAddReceiver`'ı ekler.
+Yeni bir native dosya eklerken `android-src/` altına koyun, başka bir şey yapmayın —
+betik her çalıştırmada idempotenttir.
+
+## Hızlı ekleme bildirimi (APK)
+
+Bildirim merkezindeki kalıcı **"Parnex hızlı ekleme"** bildirimi, uygulamayı
+açmadan masraf/gelir eklemeye yarar:
+
+1. Bildirime dokun → tutarı yaz → **Masraf** ya da **Gelir** eylemine bas.
+2. `QuickAddReceiver` arka planda `securetoken.googleapis.com` ile ID token yeniler,
+   `Firestore REST documents:commit` ile işlem dokümanını oluşturur ve bakiyeyi
+   `currentDocument.updateTime` ön koşuluyla günceller (eşzamanlılık çakışırsa 3 kez dener).
+3. Sonuç ✓/✗ bildirimi olarak düşer; uygulama hiç açılmaz.
+
+Sınırlar ve nedenleri:
+
+- **Hesap seçimi yok:** bildirim varsayılan hesabı kullanır (uygulamadaki ilk hesap).
+  Web tarafı `js/quickadd.js` oturumla birlikte aktarır.
+- **Döviz/altın hesabı reddedilir:** maliyet tabanı/buyPrice native tarafında
+  hesaplanamaz; yanlış maliyet yazmak bakiyeden kötüdür.
+- **Kategori `📋 Diğer`:** hızlı ekleme form alanı yoktur.
+- **Oturum gerekir:** ilk kurulumda bir kez uygulamanın açılması gerekir;
+  çıkışta oturum ve bildirim temizlenir.
+
+PWA tarafı aynı `?quick=expense|income` derin bağlantısını kullanır (manifest
+kısayolları `./?quick=expense`, `./?page=budgets`, `./?page=reports`).
 
 ### Komut satırından APK derleme (Windows)
 

@@ -28,6 +28,10 @@ jobs:
       - name: Add Capacitor Android platform
         run: npx cap add android
 
+      # android/ git'te yok; native kod android-src/ içinde durur ve buraya taşınır.
+      - name: Sync native quick-add sources
+        run: node tools/android/sync-native.mjs
+
       - name: Prepare Firebase Android configuration
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}

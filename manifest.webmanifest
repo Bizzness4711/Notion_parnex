@@ -48,21 +48,21 @@
   ],
   "shortcuts": [
     {
-      "name": "Yeni işlem",
-      "short_name": "İşlem",
-      "url": "./#dashboard",
+      "name": "Masraf ekle",
+      "short_name": "Masraf",
+      "url": "./?quick=expense",
       "icons": [{ "src": "icons/logo-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Bütçeler",
       "short_name": "Bütçe",
-      "url": "./#budgets",
+      "url": "./?page=budgets",
       "icons": [{ "src": "icons/logo-192.png", "sizes": "192x192" }]
     },
     {
       "name": "Raporlar",
       "short_name": "Rapor",
-      "url": "./#reports",
+      "url": "./?page=reports",
       "icons": [{ "src": "icons/logo-192.png", "sizes": "192x192" }]
     }
   ]
