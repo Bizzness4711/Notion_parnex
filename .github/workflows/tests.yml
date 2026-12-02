@@ -23,9 +23,5 @@ jobs:
         with:
           node-version: 20
 
-      # node --test tools/push/send-test.js dosyasını da çalıştırır; require eder.
-      - name: Test bağımlılıklarını kur
-        run: npm install firebase-admin@12 --no-save
-
       - name: Birim testleri çalıştır
         run: npm test
