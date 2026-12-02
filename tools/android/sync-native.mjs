@@ -9,7 +9,8 @@
 //  1) Mevcut MainActivity'in paketini bulur (cap add paketi appId ile yeniden adlandırır)
 //     ve android-src/*.java dosyalarını o pakete düzleştirerek yazar.
 //  2) android-src/app/src/main/res → android/app/src/main/res (birleştir).
-//  3) AndroidManifest.xml'e POST_NOTIFICATIONS iznini ve QuickAddReceiver'ı ekler.
+//  3) AndroidManifest.xml'e POST_NOTIFICATIONS iznini, QuickAddReceiver'ı ve
+//     ana ekran widget'ı alıcısını (ParnexWidget) ekler.
 //
 // Kullanım: npx cap add android  →  node tools/android/sync-native.mjs  →  npx cap sync android
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -116,6 +117,24 @@ if (!manifest.includes('.QuickAddReceiver')) {
     );
 }
 
+// Widget alıcısı: APPWIDGET_UPDATE bildirimini ve provider meta-verisini alır.
+if (!manifest.includes('.ParnexWidget')) {
+    if (!manifest.includes('</application>')) fail('Manifest içinde </application> bulunamadı.');
+    manifest = manifest.replace(
+        '</application>',
+        '\n        <receiver\n' +
+        '            android:name=".ParnexWidget"\n' +
+        '            android:exported="false">\n' +
+        '            <intent-filter>\n' +
+        '                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n' +
+        '            </intent-filter>\n' +
+        '            <meta-data\n' +
+        '                android:name="android.appwidget.provider"\n' +
+        '                android:resource="@xml/parnex_widget_info" />\n' +
+        '        </receiver>\n\n    </application>'
+    );
+}
+
 writeFileSync(manifestPath, manifest);
-console.log('[sync-native] AndroidManifest.xml güncellendi (POST_NOTIFICATIONS + QuickAddReceiver)');
+console.log('[sync-native] AndroidManifest.xml güncellendi (POST_NOTIFICATIONS + QuickAddReceiver + ParnexWidget)');
 console.log('[sync-native] tamam');

@@ -156,7 +156,10 @@ async function syncQuickAddSession() {
 
         const list = typeof accounts !== 'undefined' && Array.isArray(accounts) ? accounts : [];
         const defaultAccount = list.find(account => account && account.id) || null;
-        const defaultAccountId = defaultAccount ? defaultAccount.id : '';
+        // Hesaplar henüz yüklenmediyse oturumu bozma: boş varsayılan hesapla
+        // yazılan oturum bildirimi "Hesap seçilmedi"ye çevirir ve iyi oturumu siler.
+        if (!defaultAccount) return;
+        const defaultAccountId = defaultAccount.id;
         const key = [user.uid, user.refreshToken, projectId, defaultAccountId].join('|');
         if (key === quickAddSessionSyncKey) {
             // Oturum aynı: izin istemeden yalnızca bildirimi tazele (kullanıcı silmişse geri gelsin).
@@ -170,7 +173,8 @@ async function syncQuickAddSession() {
             apiKey,
             projectId,
             defaultAccountId,
-            defaultAccountName: defaultAccount ? (defaultAccount.name || '') : ''
+            defaultAccountName: defaultAccount ? (defaultAccount.name || '') : '',
+            defaultAccountCurrency: defaultAccount ? (defaultAccount.currency || '') : ''
         });
         quickAddSessionSyncKey = key;
     } catch (e) {

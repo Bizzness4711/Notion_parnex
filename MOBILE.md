@@ -46,7 +46,8 @@ npx cap sync android                   # config + eklentileri native projeye yaz
 
 `android/` git'te yoktur (her derlemede sıfırdan açılır). Native kod
 **`android-src/`** içinde durur; `sync-native.mjs` bunları mevcut pakete kopyalar
-ve `AndroidManifest.xml`'e `POST_NOTIFICATIONS` izni ile `QuickAddReceiver`'ı ekler.
+ve `AndroidManifest.xml`'e `POST_NOTIFICATIONS` izni ile `QuickAddReceiver`'ı ve
+widget alıcısı `ParnexWidget`'ı ekler.
 Yeni bir native dosya eklerken `android-src/` altına koyun, başka bir şey yapmayın —
 betik her çalıştırmada idempotenttir.
 
@@ -73,6 +74,30 @@ Sınırlar ve nedenleri:
 
 PWA tarafı aynı `?quick=expense|income` derin bağlantısını kullanır (manifest
 kısayolları `./?quick=expense`, `./?page=budgets`, `./?page=reports`).
+
+## Ana ekran widget'ı (APK)
+
+Bildirime ek olarak **ana ekran widget'ı** vardır: uygulamayı hiç açmadan,
+ev ekranından tutar girilip Masraf/Gelir olarak kaydedilir.
+
+1. Ev ekranına ekle → widget'ı seç → **Parnex** (uzun bas → Widget'lar).
+2. Tuş takımıyla tutarı yaz (binlik ayraç `.`, ondalık `,` — web ile aynı).
+3. **Masraf** ya da **Gelir**'e dokun → `ParnexWidget` aynı `QuickAddWriter`
+   yolunu kullanır (token yenileme + Firestore REST commit) ve üst satırda
+   `✓ Masraf eklendi` / `✗ <neden>` gösterir; sonuç bildirimi de düşer.
+
+Teknik notlar:
+
+- **RemoteViews metin girişi desteklemez** — bu yüzden tuş takımı var
+  (`EditText` düzen içinde bulunamaz; `test/widget.test.mjs` bunu doğrular).
+- Durum `SharedPreferences`'ta (`widgetEntry`, `widgetStatusKind`, `widgetBusyAt`)
+  tutulur: süreç kapansa da girilen tutar korunur. Yazım kilidi 60 sn'de
+  zaman aşımına uğrar, widget kilitlenmez.
+- Hedef hesap **oturumdaki ilk hesaptır** (bildirimle aynı); üst satırda
+  hesap adı görünür. Oturum yoksa `Hesap yok – Parnex'i açın` yazar.
+- `test/widget.test.mjs` yapısal güvenceleri verir: düzen yalnızca RemoteViews
+  destekli görünümler, tuş ↔ kimlik eşleşmesi, manifest yaması, 400 regresyonu
+  (commit JSON / token form içerik tipi) ve boş-hesap koruması.
 
 ### Komut satırından APK derleme (Windows)
 

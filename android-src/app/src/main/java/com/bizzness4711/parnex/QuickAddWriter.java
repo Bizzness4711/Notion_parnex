@@ -65,6 +65,10 @@ final class QuickAddWriter {
     private static final int MAX_ATTEMPTS = 3;
     private static final int TIMEOUT_MS = 15000;
     private static final double MONEY_MAX = 1e12;
+    // Token ucu form, Firestore commit JSON ister. Yanlış tip tüm gövdeyi
+    // form anahtarına çevirir: "Unknown name {\"writes\":..." hatası (400).
+    private static final String FORM_CONTENT_TYPE = "application/x-www-form-urlencoded; charset=utf-8";
+    private static final String JSON_CONTENT_TYPE = "application/json; charset=utf-8";
 
     private QuickAddWriter() {
     }
@@ -140,7 +144,7 @@ final class QuickAddWriter {
                 + URLEncoder.encode(session.refreshToken, "UTF-8");
         HttpURLConnection connection = open(
                 TOKEN_ENDPOINT + "?key=" + URLEncoder.encode(session.apiKey, "UTF-8"),
-                "POST", null, body);
+                "POST", null, body, FORM_CONTENT_TYPE);
         int code;
         String text;
         try {
@@ -161,7 +165,8 @@ final class QuickAddWriter {
 
     private static Account fetchAccount(QuickAddStore.Session session, String idToken) throws Exception {
         HttpURLConnection connection = open(
-                userPath(session) + "/accounts/" + segment(session.defaultAccountId), "GET", idToken, null);
+                userPath(session) + "/accounts/" + segment(session.defaultAccountId),
+                "GET", idToken, null, null);
         int code;
         String text;
         try {
@@ -228,7 +233,7 @@ final class QuickAddWriter {
 
         HttpURLConnection connection = open(
                 FIRESTORE + "/projects/" + segment(session.projectId) + "/databases/(default)/documents:commit",
-                "POST", idToken, body.toString());
+                "POST", idToken, body.toString(), JSON_CONTENT_TYPE);
         int code;
         String text;
         try {
@@ -288,7 +293,8 @@ final class QuickAddWriter {
 
     // --- HTTP yardımcıları ---
 
-    private static HttpURLConnection open(String url, String method, String bearer, String body) throws Exception {
+    private static HttpURLConnection open(String url, String method, String bearer, String body,
+                                          String contentType) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(TIMEOUT_MS);
         connection.setReadTimeout(TIMEOUT_MS);
@@ -298,7 +304,7 @@ final class QuickAddWriter {
         }
         if (body != null) {
             connection.setDoOutput(true);
-            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=utf-8");
+            connection.setRequestProperty("Content-Type", contentType);
             byte[] payload = body.getBytes(StandardCharsets.UTF_8);
             OutputStream out = connection.getOutputStream();
             try {

@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RemoteViews sınırlı görünüm kümesi destekler: yalnızca LinearLayout ve
+     TextView kullanılır (EditText widget'larda desteklenmez → tuş takımı). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_card_bg"
+    android:padding="8dp">
+
+    <!-- Üst satır: sol = hesap adı / durum, sağ = girilen tutar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="4dp"
+        android:paddingRight="4dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:id="@+id/widget_meta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:ellipsize="start"
+            android:textSize="11sp"
+            android:textColor="#9A99A8"
+            android:text="Parnex" />
+
+        <TextView
+            android:id="@+id/widget_amount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingLeft="6dp"
+            android:singleLine="true"
+            android:gravity="end"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:textColor="#F2F1F7"
+            android:text="0" />
+    </LinearLayout>
+
+    <!-- Tuş takımı: kalan yüksekliği satırlara dağıtır (widget uzatılınca
+         dokunma hedefleri büyür). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/key_7"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="7" />
+
+            <TextView
+                android:id="@+id/key_8"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="8" />
+
+            <TextView
+                android:id="@+id/key_9"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="9" />
+
+            <TextView
+                android:id="@+id/key_back"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="⌫" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/key_4"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="4" />
+
+            <TextView
+                android:id="@+id/key_5"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="5" />
+
+            <TextView
+                android:id="@+id/key_6"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="6" />
+
+            <TextView
+                android:id="@+id/key_clear"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="C" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/key_1"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="1" />
+
+            <TextView
+                android:id="@+id/key_2"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="2" />
+
+            <TextView
+                android:id="@+id/key_3"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="3" />
+
+            <TextView
+                android:id="@+id/key_double_zero"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="00" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/key_0"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="0" />
+
+            <TextView
+                android:id="@+id/key_comma"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="," />
+
+            <TextView
+                android:id="@+id/key_dot"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="3dp"
+                android:gravity="center"
+                android:background="@drawable/widget_key_bg"
+                android:textColor="#F2F1F7"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:text="." />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Eylemler: aynı Firestore yazım yolunu tetikler -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingTop="6dp">
+
+        <TextView
+            android:id="@+id/action_expense"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_margin="3dp"
+            android:gravity="center"
+            android:background="@drawable/widget_expense_bg"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:text="Masraf" />
+
+        <TextView
+            android:id="@+id/action_income"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_margin="3dp"
+            android:gravity="center"
+            android:background="@drawable/widget_income_bg"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:text="Gelir" />
+    </LinearLayout>
+</LinearLayout>

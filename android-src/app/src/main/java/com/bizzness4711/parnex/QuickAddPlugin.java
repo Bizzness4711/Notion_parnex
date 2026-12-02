@@ -36,13 +36,16 @@ public class QuickAddPlugin extends Plugin {
         String projectId = call.getString("projectId");
         String accountId = call.getString("defaultAccountId", "");
         String accountName = call.getString("defaultAccountName", "");
+        String currency = call.getString("defaultAccountCurrency", "");
 
         if (isBlank(uid) || isBlank(refreshToken) || isBlank(apiKey) || isBlank(projectId)) {
             call.reject("uid, refreshToken, apiKey ve projectId zorunlu");
             return;
         }
 
-        QuickAddStore.save(getContext(), uid, refreshToken, apiKey, projectId, accountId, accountName);
+        QuickAddStore.save(getContext(), uid, refreshToken, apiKey, projectId, accountId, accountName, currency);
+        // Widget hesap adını ve para birimi simgesini tazelesin.
+        ParnexWidget.renderAll(getContext());
         promptAndShow(call);
     }
 
@@ -50,6 +53,7 @@ public class QuickAddPlugin extends Plugin {
     public void clearSession(PluginCall call) {
         QuickAddStore.clear(getContext());
         QuickAddNotifier.cancelQuickAdd(getContext());
+        ParnexWidget.renderAll(getContext());
         call.resolve();
     }
 
@@ -60,6 +64,7 @@ public class QuickAddPlugin extends Plugin {
     @PluginMethod
     public void showQuickAdd(PluginCall call) {
         QuickAddNotifier.showQuickAdd(getContext());
+        ParnexWidget.renderAll(getContext());
         call.resolve();
     }
 

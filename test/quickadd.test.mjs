@@ -22,7 +22,10 @@ const NATIVE_FILES = [
     'android-src/app/src/main/java/com/bizzness4711/parnex/QuickAddNotifier.java',
     'android-src/app/src/main/java/com/bizzness4711/parnex/QuickAddReceiver.java',
     'android-src/app/src/main/java/com/bizzness4711/parnex/QuickAddWriter.java',
+    'android-src/app/src/main/java/com/bizzness4711/parnex/ParnexWidget.java',
     'android-src/app/src/main/res/drawable/ic_stat_parnex.xml',
+    'android-src/app/src/main/res/layout/parnex_widget.xml',
+    'android-src/app/src/main/res/xml/parnex_widget_info.xml',
     'tools/android/sync-native.mjs'
 ];
 
