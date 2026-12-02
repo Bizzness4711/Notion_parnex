@@ -3,9 +3,11 @@ node_modules/
 package-lock.json
 
 # Capacitor / Android derleme çıktıları
-android/
-ios/
-.capacitor/
+# Köke sabitlenmeli: "android/" her dizindeki android/ klasörünü eşlerdi
+# (tools/android/ gibi izlenen dizinleri de sessizce yok sayıyordu).
+/android/
+/ios/
+/.capacitor/
 google-services.json
 
 # OS
