@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
+import java.util.concurrent.Executors;
 
 /**
  * Ana ekran widget'ı: 2x2 varian - "Hızlı İşleme" etiketi + bakiye,
@@ -60,7 +61,7 @@ public class ParnexWidget extends AppWidgetProvider {
     }
 
     /** 2x2 widget'ta tuş takımı yok; sadece Masraf/Gelir eylemleri. */
-    private static void handleAdd(final Context context, boolean income) {
+    private void handleAdd(final Context context, boolean income) {
         if (QuickAddStore.isWidgetBusy(context)) return;
         final String entry = QuickAddStore.loadWidget(context).entry;
         QuickAddStore.markWidgetBusy(context);
