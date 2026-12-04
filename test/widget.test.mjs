@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFileSync(path.join(ROOT, file), 'utf8');
@@ -12,6 +11,7 @@ const WIDGET_JAVA = `${JAVA_DIR}/ParnexWidget.java`;
 const STORE_JAVA = `${JAVA_DIR}/QuickAddStore.java`;
 const PLUGIN_JAVA = `${JAVA_DIR}/QuickAddPlugin.java`;
 const LAYOUT = 'android-src/app/src/main/res/layout/parnex_widget.xml';
+const LAYOUT_4X2 = 'android-src/app/src/main/res/layout/parnex_widget_4x2.xml';
 const INFO = 'android-src/app/src/main/res/xml/parnex_widget_info.xml';
 const DRAWABLES = [
     'android-src/app/src/main/res/drawable/widget_card_bg.xml',
@@ -21,7 +21,7 @@ const DRAWABLES = [
 ];
 
 test('widget kaynak dosyaları izlenen yollarda', () => {
-    [WIDGET_JAVA, STORE_JAVA, LAYOUT, INFO, ...DRAWABLES].forEach(file => {
+    [WIDGET_JAVA, STORE_JAVA, LAYOUT, LAYOUT_4X2, INFO, ...DRAWABLES].forEach(file => {
         assert.ok(existsSync(path.join(ROOT, file)), `${file} git'te izlenmeli`);
     });
 });
@@ -42,8 +42,11 @@ test('widget yapılandırması elle güncellenen duruma uygun', () => {
     assert.match(info, /android:updatePeriodMillis="0"/);
     assert.match(info, /android:widgetCategory="home_screen"/);
     assert.match(info, /android:resizeMode="horizontal\|vertical"/);
-    assert.match(info, /android:minWidth="250dp"/);
-    assert.match(info, /android:minHeight="270dp"/);
+    // 2x2 varian: minWidth/minHeight 2 hücre için, targetCellWidth/Height 2
+    assert.match(info, /android:minWidth="140dp"/);
+    assert.match(info, /android:minHeight="100dp"/);
+    assert.match(info, /android:targetCellWidth="2"/);
+    assert.match(info, /android:targetCellHeight="2"/);
 });
 
 test('düzen yalnızca RemoteViews destekli görünümleri kullanır', () => {
@@ -59,27 +62,61 @@ test('düzen yalnızca RemoteViews destekli görünümleri kullanır', () => {
     assert.ok(!tags.includes('EditText'), 'widget düzeninde EditText olamaz');
 });
 
-test('tuş takımı Java ile düzen arasında birebir eşleşir', () => {
+test('widget düzeni 2x2 varian için oluşturulmuş', () => {
     const java = read(WIDGET_JAVA);
     const layout = read(LAYOUT);
 
-    const keysMatch = java.match(/String\[\] KEYS = \{([\s\S]*?)\};/);
-    assert.ok(keysMatch, 'KEYS dizisi bulunamadı');
-    const keys = [...keysMatch[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
-    assert.deepEqual(keys,
-        ['7', '8', '9', 'B', '4', '5', '6', 'C', '1', '2', '3', '00', '0', ',', '.'],
-        'tuş kümesi: rakamlar + 00 + virgül/nokta + sil + temizle');
+    // 2x2 widget'ta tuş takımı yok; KEYS ve KEY_VIEWS tanımlanmamış
+    // (tuş takımı yok → KEYS dizi yok)
+    const keysMatch = java.match(/String\[\] KEYS = \{/);
+    assert.ok(!keysMatch, '2x2 widget'ta KEYS dizisi yok (tuş takımı yok)');
 
-    const viewsMatch = java.match(/int\[\] KEY_VIEWS = \{([\s\S]*?)\};/);
-    assert.ok(viewsMatch, 'KEY_VIEWS dizisi bulunamadı');
-    const views = viewsMatch[1].split(',').map(part => part.trim()).filter(Boolean);
-    assert.equal(views.length, keys.length, 'her tuşa bir görünüm kimliği');
+    // KEY_VIEWS da tanımlı değil
+    const viewsMatch = java.match(/int\[\] KEY_VIEWS = \{/);
+    assert.ok(!viewsMatch, '2x2 widget'ta KEY_VIEWS dizisi yok (tuş takımı yok)');
 
-    // Java'nın referans verdiği her kimlik düzenlemekte mevcut olmalı.
+    // 2x2 layout: etiket, bakiye ve eylem butonları
     const referenced = [...java.matchAll(/R\.id\.([\w]+)/g)].map(match => match[1]);
+    const allowedIds = new Set(['widget_label', 'widget_amount', 'action_expense', 'action_income']);
     [...new Set(referenced)].forEach(id => {
-        assert.ok(layout.includes(`@+id/${id}`), `düzenle @+id/${id} yok`);
+        assert.ok(allowedIds.has(id), `2x2 düzende @+id/${id} yok veya desteklenmiyor`);
     });
+
+    // Düğmenin temel unsurları layout'ta olmalı
+    assert.ok(layout.includes('@+id/widget_label'), 'widget_label (@+id/widget_label) düzende yok');
+    assert.ok(layout.includes('@+id/widget_amount'), 'widget_amount (@+id/widget_amount) düzende yok');
+    assert.ok(layout.includes('@+id/action_expense'), 'action_expense (@+id/action_expense) düzende yok');
+    assert.ok(layout.includes('@+id/action_income'), 'action_income (@+id/action_income) düzende yok');
+});
+
+test('widget düzeni 4x2 açık temaya için oluşturulmuş', () => {
+    const java = read(WIDGET_JAVA);
+    const layout = read(LAYOUT_4X2);
+
+    // 4x2 widget'ta tuş takımı yok; KEYS ve KEY_VIEWS tanımlanmamış
+    const keysMatch = java.match(/String\[\] KEYS = \{/);
+    assert.ok(!keysMatch, '4x2 widget'ta KEYS dizisi yok (tuş takımı yok)');
+
+    // KEY_VIEWS da tanımlı değil
+    const viewsMatch = java.match(/int\[\] KEY_VIEWS = \{/);
+    assert.ok(!viewsMatch, '4x2 widget'ta KEY_VIEWS dizisi yok (tuş takımı yok)');
+
+    // 4x2 layout: etiket, bakiye ve eylem butonları
+    const referenced = [...java.matchAll(/R\.id\.([\w]+)/g)].map(match => match[1]);
+    const allowedIds = new Set(['widget_label', 'widget_amount', 'action_expense', 'action_income']);
+    [...new Set(referenced)].forEach(id => {
+        assert.ok(allowedIds.has(id), `4x2 düzende @+id/${id} yok veya desteklenmiyor`);
+    });
+
+    // Düğmenin temel unsurları layout'ta olmalı
+    assert.ok(layout.includes('@+id/widget_label'), 'widget_label (@+id/widget_label) 4x2 düzende yok');
+    assert.ok(layout.includes('@+id/widget_amount'), 'widget_amount (@+id/widget_amount) 4x2 düzende yok');
+    assert.ok(layout.includes('@+id/action_expense'), 'action_expense (@+id/action_expense) 4x2 düzende yok');
+    assert.ok(layout.includes('@+id/action_income'), 'action_income (@+id/action_income) 4x2 düzende yok');
+
+    // 4x2 özel ID'ler layout'ta olmalı
+    assert.ok(layout.includes('@+id/action_expense_4x2'), 'action_expense_4x2 4x2 düzende yok');
+    assert.ok(layout.includes('@+id/action_income_4x2'), 'action_income_4x2 4x2 düzende yok');
 });
 
 test('widget yazımı bildirimle aynı QuickAddWriter yolunu kullanır', () => {

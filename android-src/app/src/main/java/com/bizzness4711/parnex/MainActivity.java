@@ -6,7 +6,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Bridge onCreate içinde yüklenir; eklenti ondan önce kaydedilmeli.
+        // Bridge onCreate içinde yklenir; eklenti ondan önce kaydedilmeli.
         registerPlugin(QuickAddPlugin.class);
         super.onCreate(savedInstanceState);
     }

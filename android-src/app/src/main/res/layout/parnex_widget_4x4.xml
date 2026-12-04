@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RemoteViews sınırlı görünüm kümesi: sadece LinearLayout, TextView ve ImageView -->
+<!-- 4x4 varian: koyu tema, "SON İŞLEMLER" + kasa durumu + hızlı ekleme -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_card_bg_4x4"
+    android:padding="8dp">
+
+    <!-- ÜST SATIRA: "SON İŞLEMLER" başlığı -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="SON İŞLEMLER"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:layout_margin="8dp"
+        android:gravity="center"/>
+
+    <!-- ORTA SATIRA: Liste halinde son işlemler -->
+    <!-- 3 işlem öğesi side-by-side -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="4dp">
+
+        <!-- İşlem 1: Gider -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@android:drawable/ic_menu_tax"
+                android:tint="#E74C3C"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Market Alışveriş"
+                android:textSize="10sp"
+                android:textStyle="normal"
+                android:textColor="#FFFFFF"
+                android:gravity="center"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                text="-₺250,00"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="#E74C3C"
+                android:gravity="center"/>
+        </LinearLayout>
+
+        <!-- İşlem 2: Gelir -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@android:drawable/ic_menu_add"
+                android:tint="#2ECC71"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ücret Alımı"
+                android:textSize="10sp"
+                android:textStyle="normal"
+                android:textColor="#FFFFFF"
+                android:gravity="center"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                text="+₺400,00"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="#2ECC71"
+                android:gravity="center"/>
+        </LinearLayout>
+
+        <!-- İşlem 3: Gider -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@android:drawable/ic_menu_send"
+                android:tint="#E74C3C"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Uber Fahrt"
+                android:textSize="10sp"
+                android:textStyle="normal"
+                android:textColor="#FFFFFF"
+                android:gravity="center"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                text="-₺120,00"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="#E74C3C"
+                android:gravity="center"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ALT SATIRA: Kasa durumu + hızlı ekleme -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="8dp">
+
+        <TextView
+            android:id="@+id/widget_cash_status_4x4"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="KASA DURUMU: ₺4.164,50"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#4CAF50"
+            android:layout_margin="4dp"/>
+
+        <ImageView
+            android:id="@+id/widget_add_icon_4x4"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@android:drawable/ic_menu_add"
+            android:tint="#FFFFFF"
+            android:layout_margin="4dp"/>
+    </LinearLayout>
+
+    <!-- ÇÖZÜM SATIRI: Masraf ve Gelir eylem butonları -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/action_expense_4x4"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_margin="4dp"
+            android:gravity="center"
+            android:background="@drawable/widget_expense_bg_4x4"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:text="Masraf" />
+
+        <TextView
+            android:id="@+id/action_income_4x4"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_margin="4dp"
+            android:gravity="center"
+            android:background="@drawable/widget_income_bg_4x4"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:text="Gelir" />
+    </LinearLayout>
+</LinearLayout>

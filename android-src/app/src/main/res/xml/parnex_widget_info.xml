@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- updatePeriodMillis=0: periyodik uyanma yok. Durum yalnızca kullanıcı
-     etkileşiminde ve oturum tazelendiğinde renderAll ile güncellenir. -->
+<!-- updatePeriodMillis=0: periyodik uyanma yok. Durum sadece kullanıcı
+     etkileşiminde ve oturum tazelendiğinde renderAll ile güncellenir.
+     resizeMode: horizontal|vertical ile boyutlandırılabilir.
+     Bu widget 4x3 (varsayılan, tuşlu), 2x2 koyu, 4x2 açık ve 4x4 koyu varianları
+     destekler. Kullanıcı widget'yi long-press edip "Boyutları Değiştir" seçebilir. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/parnex_widget"
-    android:minWidth="250dp"
-    android:minHeight="270dp"
+    android:minWidth="140dp"
+    android:minHeight="100dp"
     android:targetCellWidth="4"
-    android:targetCellHeight="6"
+    android:targetCellHeight="3"
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />
