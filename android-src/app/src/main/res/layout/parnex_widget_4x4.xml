@@ -44,18 +44,20 @@
                 android:tint="#E74C3C"/>
 
             <TextView
+                android:id="@+id/tx1_title_4x4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Market Alışveriş"
+                android:text="—"
                 android:textSize="10sp"
                 android:textStyle="normal"
                 android:textColor="#FFFFFF"
                 android:gravity="center"/>
 
             <TextView
+                android:id="@+id/tx1_amount_4x4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                text="-₺250,00"
+                android:text=""
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:textColor="#E74C3C"
@@ -77,18 +79,20 @@
                 android:tint="#2ECC71"/>
 
             <TextView
+                android:id="@+id/tx2_title_4x4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Ücret Alımı"
+                android:text="—"
                 android:textSize="10sp"
                 android:textStyle="normal"
                 android:textColor="#FFFFFF"
                 android:gravity="center"/>
 
             <TextView
+                android:id="@+id/tx2_amount_4x4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                text="+₺400,00"
+                android:text=""
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:textColor="#2ECC71"
@@ -110,18 +114,20 @@
                 android:tint="#E74C3C"/>
 
             <TextView
+                android:id="@+id/tx3_title_4x4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Uber Fahrt"
+                android:text="—"
                 android:textSize="10sp"
                 android:textStyle="normal"
                 android:textColor="#FFFFFF"
                 android:gravity="center"/>
 
             <TextView
+                android:id="@+id/tx3_amount_4x4"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                text="-₺120,00"
+                android:text=""
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:textColor="#E74C3C"
@@ -141,6 +147,7 @@
             android:id="@+id/widget_cash_status_4x4"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="KASA DURUMU: ₺4.164,50"
             android:textSize="14sp"
             android:textStyle="bold"

@@ -6,30 +6,49 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 import java.util.concurrent.Executors;
 
 /**
- * Ana ekran widget'ı: 2x2 varian - "Hızlı İşleme" etiketi + bakiye,
- * yüzde ilerleme + kalan bütçe, Masraf/Gelir ile kaydedilir. Uygulama hiç açılmaz;
- * yazım bildirim eylemiyle aynı yolu kullanır (QuickAddWriter: token yenileme
- * + Firestore REST commit). RemoteViews tuş takımı desteklemediği için giriş
- * tuş takımı yoktur.
+ * Ana ekran widget'ı: 2x2 (varsayılan), 4x2 ve 4x4 varyantları.
+ *
+ * 2x2 "Hızlı İşleme": bakiye + yüzde ilerleme + Masraf/Gelir.
+ * 4x2 "Günlük Özet": bakiye + kalan bütçe + Masraf/Gelir.
+ * 4x4 "Son İşlemler": son üç işlem + kasa durumu + Masraf/Gelir.
+ *
+ * Widget boyutu AppWidgetManager seçeneklerinden okunur; kullanıcı widget'ı
+ * yeniden boyutlandırdığında onAppWidgetOptionsChanged uygun düzeni çizer.
+ * Masraf/Gelir düğmeleri parnex://add-expense ve parnex://add-income derin
+ * bağlantılarıyla uygulamayı açar; tutar girişi uygulamadaki hızlı ekleme
+ * modalında yapılır (RemoteViews metin girişi desteklemez).
+ *
+ * Bildirimdeki "+ Gider"/"+ Gelir" eylemi ise uygulamayı hiç açmadan
+ * QuickAddReceiver üzerinden doğrudan Firestore'a yazar.
  */
 public class ParnexWidget extends AppWidgetProvider {
 
     static final String ACTION_ADD = "com.bizzness4711.parnex.widget.ADD";
     static final String EXTRA_INCOME = "income";
 
-    // Masraf/Gelir eylem request kodları
+    // Bildirim eylemiyle aynı doğrudan yazma yolu için request kodları.
     static final int EXPENSE_REQUEST = 8201;
     static final int INCOME_REQUEST = 8202;
+    // Derin bağlantı düğmeleri.
+    static final int DEEP_LINK_EXPENSE_REQUEST = 8301;
+    static final int DEEP_LINK_INCOME_REQUEST = 8302;
+
     private static final int MAX_INTEGER_DIGITS = 12;
     private static final int MAX_DECIMAL_DIGITS = 2;
+    private static final int WIDE_MIN_DP = 220;
+    private static final int TALL_MIN_DP = 220;
 
     private static final int META_NORMAL = 0xFF9A99A8;
     private static final int META_OK = 0xFF4CAF50;
     private static final int META_ERROR = 0xFFEF5350;
+    private static final int AMOUNT_INCOME = 0xFF2ECC71;
+    private static final int AMOUNT_EXPENSE = 0xFFE74C3C;
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -45,7 +64,17 @@ public class ParnexWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        renderAll(context);
+        if (appWidgetIds == null) return;
+        for (int id : appWidgetIds) {
+            appWidgetManager.updateAppWidget(id, buildViews(context, id));
+        }
+    }
+
+    /** Kullanıcı widget'ı yeniden boyutlandırdığında doğru varyantı çizer. */
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager,
+                                          int appWidgetId, Bundle newOptions) {
+        appWidgetManager.updateAppWidget(appWidgetId, buildViews(context, appWidgetId));
     }
 
     /** Tüm widget örneklerini depodaki durumla yeniden çizer. */
@@ -54,13 +83,12 @@ public class ParnexWidget extends AppWidgetProvider {
         if (manager == null) return;
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, ParnexWidget.class));
         if (ids == null || ids.length == 0) return;
-        RemoteViews views = buildViews(context);
         for (int id : ids) {
-            manager.updateAppWidget(id, views);
+            manager.updateAppWidget(id, buildViews(context, id));
         }
     }
 
-    /** 2x2 widget'ta tuş takımı yok; sadece Masraf/Gelir eylemleri. */
+    /** Eski bildirim yolu: tutarı doğrudan yazar (widget düğmeleri artık deep link açar). */
     private void handleAdd(final Context context, boolean income) {
         if (QuickAddStore.isWidgetBusy(context)) return;
         final String entry = QuickAddStore.loadWidget(context).entry;
@@ -93,32 +121,86 @@ public class ParnexWidget extends AppWidgetProvider {
         });
     }
 
-    private static RemoteViews buildViews(Context context) {
+    private static RemoteViews buildViews(Context context, int appWidgetId) {
         QuickAddStore.WidgetState state = QuickAddStore.loadWidget(context);
         QuickAddStore.Session session = QuickAddStore.load(context);
+        QuickAddStore.WidgetSummary summary = QuickAddStore.loadWidgetSummary(context);
 
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.parnex_widget);
-        // 2x2 layout: "Hızlı İşleme" etiketi + bakiye/tutar + yüzde ilerleme + kalan bütçe, tuş takımı yok
-        views.setTextViewText(R.id.widget_label, metaText(session, state));
-        views.setTextColor(R.id.widget_label, metaColor(state));
-        views.setTextViewText(R.id.widget_amount, amountText(state.entry, session));
-        views.setTextViewText(R.id.widget_percentage, percentageText(state.entry, session));
-        views.setTextViewText(R.id.widget_remaining, remainingText(state.entry, session));
+        int layout = chooseLayout(context, appWidgetId);
+        RemoteViews views = new RemoteViews(context.getPackageName(), layout);
 
-        // Sadece Masraf ve Gelir eylem butonları (tuş takımı yok)
-// Butonlar uygulamayı açar; income extra ile ilgili işlem yapılır
-        views.setOnClickPendingIntent(R.id.action_expense,
-                addIntent(context, false, EXPENSE_REQUEST));
-        views.setOnClickPendingIntent(R.id.action_income,
-                addIntent(context, true, INCOME_REQUEST));
+        String amount = summary.hasData() ? summary.balance : amountText(state.entry, session);
+        String percentage = summary.hasData() ? summary.percentage : percentageText(state.entry, session);
+
+        // 4x4 düzeninde başlık/amount/percentage view'ları yok; onlara yazmak
+        // RemoteViews'ta "view not found" çökmesine yol açar.
+        if (layout == R.layout.parnex_widget_4x4) {
+            views.setTextViewText(R.id.widget_cash_status_4x4,
+                    summary.hasData() ? "KASA DURUMU: " + summary.balance : cashStatusText(state.entry, session));
+            bindTransaction(views, R.id.tx1_title_4x4, R.id.tx1_amount_4x4, summary, 0);
+            bindTransaction(views, R.id.tx2_title_4x4, R.id.tx2_amount_4x4, summary, 1);
+            bindTransaction(views, R.id.tx3_title_4x4, R.id.tx3_amount_4x4, summary, 2);
+            views.setOnClickPendingIntent(R.id.action_expense_4x4, openQuickAdd(context, false));
+            views.setOnClickPendingIntent(R.id.action_income_4x4, openQuickAdd(context, true));
+            views.setOnClickPendingIntent(R.id.widget_add_icon_4x4, openQuickAdd(context, false));
+        } else {
+            views.setTextViewText(R.id.widget_label, metaText(session, state));
+            views.setTextColor(R.id.widget_label, metaColor(state));
+            views.setTextViewText(R.id.widget_amount, amount);
+            views.setTextViewText(R.id.widget_percentage, percentage);
+            if (layout == R.layout.parnex_widget_4x2) {
+                views.setTextViewText(R.id.widget_remaining,
+                        summary.hasData() ? "Kalan: " + summary.remainingBudget : remainingText(state.entry, session));
+                views.setOnClickPendingIntent(R.id.action_expense_4x2, openQuickAdd(context, false));
+                views.setOnClickPendingIntent(R.id.action_income_4x2, openQuickAdd(context, true));
+            } else {
+                views.setOnClickPendingIntent(R.id.action_expense, openQuickAdd(context, false));
+                views.setOnClickPendingIntent(R.id.action_income, openQuickAdd(context, true));
+            }
+        }
         return views;
     }
 
-    private static PendingIntent addIntent(Context context, boolean income, int requestCode) {
-        Intent intent = new Intent(context, ParnexWidget.class)
-                .setAction(ACTION_ADD)
-                .putExtra(EXTRA_INCOME, income);
-        return PendingIntent.getBroadcast(context, requestCode, intent,
+    /** Widget boyutuna göre 2x2 / 4x2 / 4x4 düzenini seçer. */
+    private static int chooseLayout(Context context, int appWidgetId) {
+        try {
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            Bundle options = manager.getAppWidgetOptions(appWidgetId);
+            int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+            if (width >= WIDE_MIN_DP && height >= TALL_MIN_DP) return R.layout.parnex_widget_4x4;
+            if (width >= WIDE_MIN_DP) return R.layout.parnex_widget_4x2;
+        } catch (Exception ignored) {
+            // Seçenekler okunamazsa güvenli varsayılan 2x2.
+        }
+        return R.layout.parnex_widget;
+    }
+
+    private static void bindTransaction(RemoteViews views, int titleId, int amountId,
+                                        QuickAddStore.WidgetSummary summary, int index) {
+        String title = summary.txTitles[index];
+        String amount = summary.txAmounts[index];
+        String kind = summary.txKinds[index];
+        views.setTextViewText(titleId, title == null || title.isEmpty() ? "—" : title);
+        views.setTextViewText(amountId, amount == null ? "" : amount);
+        if ("income".equals(kind)) {
+            views.setTextColor(amountId, AMOUNT_INCOME);
+        } else if ("expense".equals(kind)) {
+            views.setTextColor(amountId, AMOUNT_EXPENSE);
+        }
+    }
+
+    /** Widget düğmesi: uygulamayı parnex:// derin bağlantısıyla açar. */
+    private static PendingIntent openQuickAdd(Context context, boolean income) {
+        Uri uri = Uri.parse(income ? "parnex://add-income" : "parnex://add-expense");
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri)
+                .setClass(context, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                        | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(context,
+                income ? DEEP_LINK_INCOME_REQUEST : DEEP_LINK_EXPENSE_REQUEST,
+                intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
@@ -167,10 +249,18 @@ public class ParnexWidget extends AppWidgetProvider {
             double spent = Double.parseDouble(entry.replace(".", "").replace(",", "."));
             double remaining = 4000 - spent;
             if (remaining < 0) remaining = 0;
-            return "Kalan: " + symbol + String.format("%,d", (int)remaining) + ",00";
+            return "Kalan: " + symbol + String.format("%,d", (int) remaining) + ",00";
         } catch (Exception e) {
             return "Kalan: --,00";
         }
+    }
+
+    private static String cashStatusText(String entry, QuickAddStore.Session session) {
+        String remaining = remainingText(entry, session);
+        if (remaining.startsWith("Kalan: ")) {
+            return "KASA DURUMU: " + remaining.substring("Kalan: ".length());
+        }
+        return "KASA DURUMU: " + remaining;
     }
 
     private static String currencySymbol(String currency) {

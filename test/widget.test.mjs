@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFileSync(path.join(ROOT, file), 'utf8');
@@ -67,56 +68,76 @@ test('widget düzeni 2x2 varian için oluşturulmuş', () => {
     const layout = read(LAYOUT);
 
     // 2x2 widget'ta tuş takımı yok; KEYS ve KEY_VIEWS tanımlanmamış
-    // (tuş takımı yok → KEYS dizi yok)
     const keysMatch = java.match(/String\[\] KEYS = \{/);
-    assert.ok(!keysMatch, '2x2 widget'ta KEYS dizisi yok (tuş takımı yok)');
+    assert.ok(!keysMatch, '2x2 widget\'ta KEYS dizisi yok (tuş takımı yok)');
 
     // KEY_VIEWS da tanımlı değil
     const viewsMatch = java.match(/int\[\] KEY_VIEWS = \{/);
-    assert.ok(!viewsMatch, '2x2 widget'ta KEY_VIEWS dizisi yok (tuş takımı yok)');
+    assert.ok(!viewsMatch, '2x2 widget\'ta KEY_VIEWS dizisi yok (tuş takımı yok)');
 
-    // 2x2 layout: etiket, bakiye ve eylem butonları
-    const referenced = [...java.matchAll(/R\.id\.([\w]+)/g)].map(match => match[1]);
-    const allowedIds = new Set(['widget_label', 'widget_amount', 'action_expense', 'action_income']);
-    [...new Set(referenced)].forEach(id => {
-        assert.ok(allowedIds.has(id), `2x2 düzende @+id/${id} yok veya desteklenmiyor`);
+    ['widget_label', 'widget_amount', 'widget_percentage', 'action_expense', 'action_income'].forEach(id => {
+        assert.ok(java.includes(`R.id.${id}`), `Java 2x2 için ${id} kullanmalı`);
+        assert.ok(layout.includes(`@+id/${id}`), `${id} 2x2 düzende yok`);
     });
-
-    // Düğmenin temel unsurları layout'ta olmalı
-    assert.ok(layout.includes('@+id/widget_label'), 'widget_label (@+id/widget_label) düzende yok');
-    assert.ok(layout.includes('@+id/widget_amount'), 'widget_amount (@+id/widget_amount) düzende yok');
-    assert.ok(layout.includes('@+id/action_expense'), 'action_expense (@+id/action_expense) düzende yok');
-    assert.ok(layout.includes('@+id/action_income'), 'action_income (@+id/action_income) düzende yok');
 });
 
-test('widget düzeni 4x2 açık temaya için oluşturulmuş', () => {
+test('widget düzeni 4x2 açık tema için oluşturulmuş', () => {
     const java = read(WIDGET_JAVA);
     const layout = read(LAYOUT_4X2);
 
-    // 4x2 widget'ta tuş takımı yok; KEYS ve KEY_VIEWS tanımlanmamış
-    const keysMatch = java.match(/String\[\] KEYS = \{/);
-    assert.ok(!keysMatch, '4x2 widget'ta KEYS dizisi yok (tuş takımı yok)');
+    // 4x2 widget'ta tuş takımı yok.
+    assert.ok(!java.match(/String\[\] KEYS = \{/), '4x2 widget\'ta KEYS dizisi yok');
+    assert.ok(!java.match(/int\[\] KEY_VIEWS = \{/), '4x2 widget\'ta KEY_VIEWS dizisi yok');
 
-    // KEY_VIEWS da tanımlı değil
-    const viewsMatch = java.match(/int\[\] KEY_VIEWS = \{/);
-    assert.ok(!viewsMatch, '4x2 widget'ta KEY_VIEWS dizisi yok (tuş takımı yok)');
-
-    // 4x2 layout: etiket, bakiye ve eylem butonları
-    const referenced = [...java.matchAll(/R\.id\.([\w]+)/g)].map(match => match[1]);
-    const allowedIds = new Set(['widget_label', 'widget_amount', 'action_expense', 'action_income']);
-    [...new Set(referenced)].forEach(id => {
-        assert.ok(allowedIds.has(id), `4x2 düzende @+id/${id} yok veya desteklenmiyor`);
+    ['widget_label', 'widget_amount', 'widget_percentage', 'widget_remaining',
+        'action_expense_4x2', 'action_income_4x2'].forEach(id => {
+        assert.ok(java.includes(`R.id.${id}`), `Java 4x2 için ${id} kullanmalı`);
+        assert.ok(layout.includes(`@+id/${id}`), `${id} 4x2 düzende yok`);
     });
+});
 
-    // Düğmenin temel unsurları layout'ta olmalı
-    assert.ok(layout.includes('@+id/widget_label'), 'widget_label (@+id/widget_label) 4x2 düzende yok');
-    assert.ok(layout.includes('@+id/widget_amount'), 'widget_amount (@+id/widget_amount) 4x2 düzende yok');
-    assert.ok(layout.includes('@+id/action_expense'), 'action_expense (@+id/action_expense) 4x2 düzende yok');
-    assert.ok(layout.includes('@+id/action_income'), 'action_income (@+id/action_income) 4x2 düzende yok');
+test('widget düzeni 4x4 koyu tema için oluşturulmuş', () => {
+    const java = read(WIDGET_JAVA);
+    const layout = read('android-src/app/src/main/res/layout/parnex_widget_4x4.xml');
 
-    // 4x2 özel ID'ler layout'ta olmalı
-    assert.ok(layout.includes('@+id/action_expense_4x2'), 'action_expense_4x2 4x2 düzende yok');
-    assert.ok(layout.includes('@+id/action_income_4x2'), 'action_income_4x2 4x2 düzende yok');
+    // 4x4 düzeni başlık/amount/percentage göstermez: son işlemler + kasa durumu.
+    ['widget_cash_status_4x4',
+        'tx1_title_4x4', 'tx1_amount_4x4', 'tx2_title_4x4', 'tx2_amount_4x4',
+        'tx3_title_4x4', 'tx3_amount_4x4', 'action_expense_4x4', 'action_income_4x4'].forEach(id => {
+        assert.ok(java.includes(`R.id.${id}`), `Java 4x4 için ${id} kullanmalı`);
+        assert.ok(layout.includes(`@+id/${id}`), `${id} 4x4 düzende yok`);
+    });
+});
+
+test('widget boyuta göre doğru düzeni seçer ve yeniden boyutlandırmayı dinler', () => {
+    const java = read(WIDGET_JAVA);
+    assert.match(java, /onAppWidgetOptionsChanged/);
+    assert.match(java, /OPTION_APPWIDGET_MIN_WIDTH/);
+    assert.match(java, /OPTION_APPWIDGET_MIN_HEIGHT/);
+    assert.match(java, /R\.layout\.parnex_widget_4x2/);
+    assert.match(java, /R\.layout\.parnex_widget_4x4/);
+});
+
+test('widget düğmeleri parnex:// derin bağlantısıyla uygulamayı açar', () => {
+    const java = read(WIDGET_JAVA);
+    assert.match(java, /parnex:\/\/add-expense/);
+    assert.match(java, /parnex:\/\/add-income/);
+    const main = read(`${JAVA_DIR}/MainActivity.java`);
+    assert.match(main, /consumePendingQuickAdd/);
+    assert.match(main, /add-expense/);
+    assert.match(main, /add-income/);
+    const quickadd = read('js/quickadd.js');
+    assert.match(quickadd, /consumePendingQuickAdd/);
+    const sync = read('tools/android/sync-native.mjs');
+    assert.match(sync, /android:scheme="parnex"/);
+});
+
+test('js/widget-sync.js geçerli klasik betik ve native köprüyü çağırıyor', () => {
+    const source = read('js/widget-sync.js');
+    assert.doesNotMatch(source, /export interface|: any|as any/);
+    assert.match(source, /parnexUpdateWidgetData/);
+    assert.match(source, /updateWidgetData\(/);
+    assert.match(source, /txTitles/);
 });
 
 test('widget yazımı bildirimle aynı QuickAddWriter yolunu kullanır', () => {

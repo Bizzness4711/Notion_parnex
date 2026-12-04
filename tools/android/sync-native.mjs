@@ -135,6 +135,22 @@ if (!manifest.includes('.ParnexWidget')) {
     );
 }
 
+// parnex:// derin bağlantıları: widget düğmeleri ve harici bağlantılar MainActivity'ye gelsin.
+if (!manifest.includes('android:scheme="parnex"')) {
+    const launcherFilter = /(<intent-filter>\s*<action android:name="android\.intent\.action\.MAIN" \/>\s*<category android:name="android\.intent\.category\.LAUNCHER" \/>\s*<\/intent-filter>)/;
+    if (!launcherFilter.test(manifest)) {
+        fail('Manifest içinde MainActivity launcher intent-filter bulunamadı.');
+    }
+    manifest = manifest.replace(launcherFilter, match =>
+        match + '\n\n            <intent-filter>\n' +
+        '                <action android:name="android.intent.action.VIEW" />\n' +
+        '                <category android:name="android.intent.category.DEFAULT" />\n' +
+        '                <category android:name="android.intent.category.BROWSABLE" />\n' +
+        '                <data android:scheme="parnex" />\n' +
+        '            </intent-filter>'
+    );
+}
+
 writeFileSync(manifestPath, manifest);
-console.log('[sync-native] AndroidManifest.xml güncellendi (POST_NOTIFICATIONS + QuickAddReceiver + ParnexWidget)');
+console.log('[sync-native] AndroidManifest.xml güncellendi (POST_NOTIFICATIONS + QuickAddReceiver + ParnexWidget + parnex://)');
 console.log('[sync-native] tamam');

@@ -28,6 +28,15 @@ final class QuickAddStore {
     private static final String KEY_WIDGET_STATUS_KIND = "widgetStatusKind";
     private static final String KEY_WIDGET_STATUS_TEXT = "widgetStatusText";
     private static final String KEY_WIDGET_BUSY_AT = "widgetBusyAt";
+    private static final String KEY_WIDGET_BALANCE = "widgetBalance";
+    private static final String KEY_WIDGET_REMAINING = "widgetRemaining";
+    private static final String KEY_WIDGET_PERCENTAGE = "widgetPercentage";
+    private static final String KEY_WIDGET_CASH = "widgetCash";
+    private static final String KEY_WIDGET_TX_TITLE = "widgetTxTitle";
+    private static final String KEY_WIDGET_TX_AMOUNT = "widgetTxAmount";
+    private static final String KEY_WIDGET_TX_KIND = "widgetTxKind";
+    private static final String KEY_WIDGET_UPDATED_AT = "widgetUpdatedAt";
+    private static final int WIDGET_TX_COUNT = 3;
 
     /**
      * Yazım bayrağının geçerlilik süresi. Ağ +3 deneme uzun sürebilir; süreç
@@ -73,6 +82,34 @@ final class QuickAddStore {
         }
     }
 
+    /** js/widget-sync.js'in Firestore'dan hesaplayıp native tarafa aktardığı özet. */
+    static final class WidgetSummary {
+        final String balance;
+        final String remainingBudget;
+        final String percentage;
+        final String cashStatus;
+        final String[] txTitles;
+        final String[] txAmounts;
+        final String[] txKinds;
+        final long updatedAt;
+
+        WidgetSummary(String balance, String remainingBudget, String percentage, String cashStatus,
+                      String[] txTitles, String[] txAmounts, String[] txKinds, long updatedAt) {
+            this.balance = safe(balance);
+            this.remainingBudget = safe(remainingBudget);
+            this.percentage = safe(percentage);
+            this.cashStatus = safe(cashStatus);
+            this.txTitles = normalize(txTitles);
+            this.txAmounts = normalize(txAmounts);
+            this.txKinds = normalize(txKinds);
+            this.updatedAt = updatedAt;
+        }
+
+        boolean hasData() {
+            return updatedAt > 0 && !balance.isEmpty();
+        }
+    }
+
     static void save(Context context, String uid, String refreshToken, String apiKey,
                      String projectId, String accountId, String accountName, String currency) {
         prefs(context).edit()
@@ -113,6 +150,41 @@ final class QuickAddStore {
                 stored.getString(KEY_WIDGET_STATUS_TEXT, ""));
     }
 
+    static void saveWidgetSummary(Context context, String balance, String remainingBudget, String percentage,
+                                  String cashStatus, String[] txTitles, String[] txAmounts, String[] txKinds) {
+        SharedPreferences.Editor editor = prefs(context).edit()
+                .putString(KEY_WIDGET_BALANCE, safe(balance))
+                .putString(KEY_WIDGET_REMAINING, safe(remainingBudget))
+                .putString(KEY_WIDGET_PERCENTAGE, safe(percentage))
+                .putString(KEY_WIDGET_CASH, safe(cashStatus))
+                .putLong(KEY_WIDGET_UPDATED_AT, System.currentTimeMillis());
+        for (int i = 0; i < WIDGET_TX_COUNT; i++) {
+            editor.putString(KEY_WIDGET_TX_TITLE + i, valueAt(txTitles, i));
+            editor.putString(KEY_WIDGET_TX_AMOUNT + i, valueAt(txAmounts, i));
+            editor.putString(KEY_WIDGET_TX_KIND + i, valueAt(txKinds, i));
+        }
+        editor.apply();
+    }
+
+    static WidgetSummary loadWidgetSummary(Context context) {
+        SharedPreferences stored = prefs(context);
+        String[] titles = new String[WIDGET_TX_COUNT];
+        String[] amounts = new String[WIDGET_TX_COUNT];
+        String[] kinds = new String[WIDGET_TX_COUNT];
+        for (int i = 0; i < WIDGET_TX_COUNT; i++) {
+            titles[i] = stored.getString(KEY_WIDGET_TX_TITLE + i, "");
+            amounts[i] = stored.getString(KEY_WIDGET_TX_AMOUNT + i, "");
+            kinds[i] = stored.getString(KEY_WIDGET_TX_KIND + i, "");
+        }
+        return new WidgetSummary(
+                stored.getString(KEY_WIDGET_BALANCE, ""),
+                stored.getString(KEY_WIDGET_REMAINING, ""),
+                stored.getString(KEY_WIDGET_PERCENTAGE, ""),
+                stored.getString(KEY_WIDGET_CASH, ""),
+                titles, amounts, kinds,
+                stored.getLong(KEY_WIDGET_UPDATED_AT, 0));
+    }
+
     /** Tutar alanı yazımı günceller; sonuç satırına dokunmaz (eşzamanlı yazım ezilmesin). */
     static void saveWidgetEntry(Context context, String entry) {
         prefs(context).edit().putString(KEY_WIDGET_ENTRY, entry).apply();
@@ -142,6 +214,22 @@ final class QuickAddStore {
 
     private static SharedPreferences prefs(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
+    }
+
+    private static String[] normalize(String[] values) {
+        String[] result = new String[WIDGET_TX_COUNT];
+        for (int i = 0; i < WIDGET_TX_COUNT; i++) {
+            result[i] = valueAt(values, i);
+        }
+        return result;
+    }
+
+    private static String valueAt(String[] values, int index) {
+        return values != null && index < values.length && values[index] != null ? values[index] : "";
     }
 
     private static boolean isBlank(String value) {

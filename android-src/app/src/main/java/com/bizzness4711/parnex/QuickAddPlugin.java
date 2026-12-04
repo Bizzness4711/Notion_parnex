@@ -2,6 +2,8 @@ package com.bizzness4711.parnex;
 
 import android.Manifest;
 import android.os.Build;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -66,6 +68,43 @@ public class QuickAddPlugin extends Plugin {
         QuickAddNotifier.showQuickAdd(getContext());
         ParnexWidget.renderAll(getContext());
         call.resolve();
+    }
+
+    /** js/widget-sync.js'in Firestore özetini native widget deposuna yazar. */
+    @PluginMethod
+    public void updateWidgetData(PluginCall call) {
+        QuickAddStore.saveWidgetSummary(
+                getContext(),
+                call.getString("balance", ""),
+                call.getString("remainingBudget", ""),
+                call.getString("percentage", ""),
+                call.getString("cashStatus", ""),
+                toStringArray(call.getArray("txTitles")),
+                toStringArray(call.getArray("txAmounts")),
+                toStringArray(call.getArray("txKinds")));
+        ParnexWidget.renderAll(getContext());
+        call.resolve();
+    }
+
+    /** Widget'ın parnex://add-expense veya parnex://add-income bağlantısını JS'e taşır. */
+    @PluginMethod
+    public void consumePendingQuickAdd(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("type", MainActivity.consumePendingQuickAdd());
+        call.resolve(result);
+    }
+
+    private static String[] toStringArray(JSArray array) {
+        if (array == null) return new String[0];
+        String[] result = new String[array.length()];
+        for (int i = 0; i < result.length; i++) {
+            try {
+                result[i] = array.getString(i);
+            } catch (Exception e) {
+                result[i] = "";
+            }
+        }
+        return result;
     }
 
     private void promptAndShow(PluginCall call) {

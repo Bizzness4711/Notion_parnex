@@ -107,6 +107,19 @@ async function openQuickAddWhenReady(type) {
     } catch (e) { /* yoksay */ }
 }
 
+// Widget'ın parnex://add-expense / parnex://add-income bağlantısını tüketir.
+// Uygulama sıcakken onNewIntent gelir; JS tarafı kısa aralıkla yoklar.
+async function consumeNativeQuickAdd() {
+    if (!isQuickAddNative()) return;
+    const plugin = getQuickAddNativePlugin();
+    if (!plugin || typeof plugin.consumePendingQuickAdd !== 'function') return;
+    try {
+        const result = await plugin.consumePendingQuickAdd();
+        const type = result && result.type;
+        if (QUICK_ADD_TYPES.includes(type)) openQuickAddWhenReady(type);
+    } catch (e) { /* yoksay */ }
+}
+
 function applyQuickAddHashPage() {
     try {
         const page = String(window.location.hash || '').replace(/^#/, '');
@@ -177,6 +190,10 @@ async function syncQuickAddSession() {
             defaultAccountCurrency: defaultAccount ? (defaultAccount.currency || '') : ''
         });
         quickAddSessionSyncKey = key;
+        // Firestore özetini widget'a aktar (js/widget-sync.js).
+        if (typeof window.parnexUpdateWidgetData === 'function') {
+            window.parnexUpdateWidgetData();
+        }
     } catch (e) {
         console.warn('QuickAdd native oturumu aktarılamadı.', e);
     }
@@ -185,6 +202,8 @@ async function syncQuickAddSession() {
 function initQuickAddDeepLinks() {
     applyQuickAddDeepLinks();
     try { window.addEventListener('hashchange', applyQuickAddHashPage); } catch (e) { /* yoksay */ }
+    consumeNativeQuickAdd();
+    try { window.setInterval(consumeNativeQuickAdd, 1500); } catch (e) { /* yoksay */ }
 }
 
 if (document.readyState === 'loading') {

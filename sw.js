@@ -15,7 +15,7 @@
  *    index.html'in kendi kullanımı için önbelleklenir, SW'a bağımlı değildir.
  */
 
-const CACHE_VERSION = 'parnex-v5';
+const CACHE_VERSION = 'parnex-v6';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const OFFLINE_FALLBACK = './www/index.html';
@@ -62,6 +62,7 @@ const PRECACHE = [
     './js/pwa.js',
     './js/push.js',
     './js/quickadd.js',
+    './js/widget-sync.js',
     './js/admin.js',
     './altin/index.html',
     './birikim/index.html',
