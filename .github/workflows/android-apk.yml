@@ -46,13 +46,27 @@ jobs:
         run: |
           set -e
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            printf '%s' "$GOOGLE_SERVICES_JSON" > /tmp/google-services.secret
+            # Secret ham JSON ya da base64 olabilir; ikisini de destekle.
+            if head -c 1 /tmp/google-services.secret | grep -q '{'; then
+              cp /tmp/google-services.secret android/app/google-services.json
+            else
+              tr -d '\r\n' < /tmp/google-services.secret | base64 -d > android/app/google-services.json
+            fi
           elif [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
           else
             echo "::error::GOOGLE_SERVICES_JSON secret veya kökte google-services.json bulunamadı. Native FCM çalışmaz."
             exit 1
           fi
+          # Gradle google-services eklentisi geçersiz JSON'da anlaşılmaz hata verir; burada erken doğrula.
+          python3 - <<'PY'
+          import json
+          with open("android/app/google-services.json", encoding="utf-8") as f:
+              data = json.load(f)
+          assert data.get("project_info") and data.get("client"), "google-services.json eksik alanlar içeriyor"
+          print("google-services.json doğrulandı, proje:", data["project_info"].get("project_id"))
+          PY
 
       - name: Sync Capacitor
         run: npx cap sync android
@@ -124,7 +138,18 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          set +e
+          ./gradlew assembleDebug --no-daemon --stacktrace > build.log 2>&1
+          status=$?
+          tail -n 150 build.log
+          if [ "$status" -ne 0 ]; then
+            # Log indirme yetkisi olmayanlar için hata satırlarını check-run annotation olarak yayınla.
+            grep -E "FAILURE:|What went wrong|Caused by:|error:|Malformed|Could not|> Task .* FAILED" build.log \
+              | head -n 40 \
+              | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+          exit "$status"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
