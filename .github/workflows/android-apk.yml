@@ -46,27 +46,74 @@ jobs:
         run: |
           set -e
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > /tmp/google-services.secret
-            # Secret ham JSON ya da base64 olabilir; ikisini de destekle.
-            if head -c 1 /tmp/google-services.secret | grep -q '{'; then
-              cp /tmp/google-services.secret android/app/google-services.json
-            else
-              tr -d '\r\n' < /tmp/google-services.secret | base64 -d > android/app/google-services.json
-            fi
+            python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          import sys
+
+          raw = os.environ.get("GOOGLE_SERVICES_JSON", "")
+          text = raw.strip()
+
+          def fail(message):
+              print(f"::error::{message}")
+              print(message, file=sys.stderr)
+              sys.exit(1)
+
+          # Sohbet/terminalden yapıştırırken eklenen tırnak ve backtick'leri temizle.
+          if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'`":
+              text = text[1:-1].strip()
+          if not text:
+              fail("GOOGLE_SERVICES_JSON secret boş veya okunamadı")
+
+          def decode_base64(value):
+              compact = re.sub(r"\s+", "", value)
+              return base64.b64decode(compact, validate=True).decode("utf-8")
+
+          json_text = None
+          if text.lstrip().startswith("{"):
+              json_text = text
+          else:
+              for candidate in (text, re.sub(r"\s+", "", text)):
+                  try:
+                      decoded = decode_base64(candidate)
+                  except Exception:
+                      continue
+                  if decoded.lstrip().startswith("{"):
+                      json_text = decoded
+                      break
+
+          if json_text is None:
+              fail(
+                  "Secret ne JSON ne de base64 olarak çözülebildi "
+                  f"(uzunluk={len(text)}, ilk karakter={text[0]!r}). "
+                  "Secret'i ham google-services.json içeriğiyle yeniden kaydedin."
+              )
+
+          try:
+              data = json.loads(json_text)
+          except json.JSONDecodeError as exc:
+              fail(f"Secret JSON olarak geçersiz: {exc}")
+          if not data.get("project_info") or not data.get("client"):
+              fail("google-services.json project_info/client alanlarını içermiyor")
+
+          with open("android/app/google-services.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          print("google-services.json doğrulandı, proje:", data["project_info"].get("project_id"))
+          PY
           elif [ -f google-services.json ]; then
             cp google-services.json android/app/google-services.json
+            python3 - <<'PY'
+          import json
+          with open("android/app/google-services.json", encoding="utf-8") as f:
+              data = json.load(f)
+          print("google-services.json doğrulandı, proje:", data["project_info"].get("project_id"))
+          PY
           else
             echo "::error::GOOGLE_SERVICES_JSON secret veya kökte google-services.json bulunamadı. Native FCM çalışmaz."
             exit 1
           fi
-          # Gradle google-services eklentisi geçersiz JSON'da anlaşılmaz hata verir; burada erken doğrula.
-          python3 - <<'PY'
-          import json
-          with open("android/app/google-services.json", encoding="utf-8") as f:
-              data = json.load(f)
-          assert data.get("project_info") and data.get("client"), "google-services.json eksik alanlar içeriyor"
-          print("google-services.json doğrulandı, proje:", data["project_info"].get("project_id"))
-          PY
 
       - name: Sync Capacitor
         run: npx cap sync android
